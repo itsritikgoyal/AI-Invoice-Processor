@@ -1,0 +1,11 @@
+﻿invoice_id,pdf_name,vendor_name,expected_amount
+INV_001,ocr_invoice_1.pdf,Prime Industrial Goods,904.05
+INV_002,ocr_invoice_2.pdf,Prime Industrial Goods,1205.31
+INV_003,ocr_invoice_3.pdf,BluePeak Software Services,910.89
+INV_004,ocr_invoice_4.pdf,Urban Build Materials,997.94
+INV_005,ocr_invoice_5.pdf,Delta IT Solutions,1439.65
+INV_006,llm_invoice_1.pdf,NextGen Automation Pvt Ltd,2091.39
+INV_007,llm_invoice_2.pdf,Urban Build Materials,996.91
+INV_008,llm_invoice_3.pdf,Prime Industrial Goods,484.62
+INV_009,llm_invoice_4.pdf,NextGen Automation Pvt Ltd,2543.8
+INV_010,llm_invoice_5.pdf,ABC Office Supplies,2097.47

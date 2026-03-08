@@ -1,0 +1,93 @@
+﻿{
+  "paths": {
+    "input_dir": "input/invoices",
+    "control_file": "input/control.csv",
+    "output_dir": "output"
+  },
+  "pipeline": {
+    "required_columns": [
+      "invoice_id",
+      "vendor_name",
+      "expected_amount"
+    ],
+    "invoice_id_column": "invoice_id",
+    "vendor_name_column": "vendor_name",
+    "expected_amount_column": "expected_amount",
+    "pdf_name_column": "pdf_name",
+    "pdf_extension": ".pdf"
+  },
+  "reader": {
+    "min_text_chars_for_direct_parse": 40,
+    "enable_ocr_fallback": true
+  },
+  "llm": {
+    "enable_llm_fallback": true,
+    "model": "gpt-4.1-mini",
+    "timeout_seconds": 30,
+    "max_chars": 12000,
+    "prompt_file": "config/prompts/invoice_extraction_prompt.txt"
+  },
+  "validation": {
+    "amount_tolerance": 10.0,
+    "vendor_match_threshold": 0.72,
+    "supporting_fields": [
+      "invoice_number",
+      "invoice_date"
+    ]
+  },
+  "extractor": {
+    "ignored_headers": [
+      "INVOICE",
+      "TAX INVOICE",
+      "COMMERCIAL INVOICE",
+      "BILLING DOCUMENT",
+      "INVOICE DOCUMENT"
+    ],
+    "party_blocklist_headers": [
+      "BILL TO",
+      "BILLED TO",
+      "SOLD TO",
+      "SHIP TO"
+    ],
+    "vendor_inline_patterns": [
+      "(?:from|supplier|seller|vendor|issued by)\\s*[:\\-]?\\s*([A-Za-z][A-Za-z0-9&.,'()\\- ]{2,})",
+      "(?:prepared by(?: the .*?)? of)\\s*([A-Za-z][A-Za-z0-9&.,'()\\- ]{2,})"
+    ],
+    "vendor_cue_pattern": "\\b(prepared by|issued by|supplier|seller|vendor|from)\\b",
+    "vendor_reject_pattern": "\\b(invoice|document|reference code)\\b",
+    "invoice_number_patterns": [
+      "(?:invoice\\s*(?:number|no|id|#|num)\\s*[:#-]?\\s*)([A-Za-z0-9_-]+)",
+      "\\b(INV[-_ ]?\\d{2,})\\b"
+    ],
+    "invoice_number_reject_values": [
+      "ERROR"
+    ],
+    "invoice_date_pattern": "(?:invoice\\s*date|date\\s*issued|date)\\s*[:#-]?\\s*([0-3]?\\d[-/\\s][A-Za-z]{3,9}[-/\\s]\\d{4}|[0-3]?\\d[-/]\\d{1,2}[-/]\\d{2,4}|\\d{4}-\\d{2}-\\d{2})",
+    "tax_label_pattern": "\\b(?:gst|tax|service\\s*tax)\\b",
+    "tax_exclude_pattern": "\\bbefore\\s*tax\\b",
+    "total_label_patterns": [
+      "\\btotal\\s*amount\\s*due\\b",
+      "\\btotal\\s*payable\\b",
+      "\\bnet\\s*payable\\b",
+      "\\btotal\\s*invoice\\s*value\\b",
+      "\\bgross\\s*amount\\b",
+      "\\bamount\\s*due\\b",
+      "\\btotal\\b"
+    ],
+    "amount_capture_pattern": "([₹$€]?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)",
+    "currency_detection": {
+      "INR": [
+        "₹",
+        "INR",
+        "GST"
+      ],
+      "USD": [
+        "$"
+      ],
+      "EUR": [
+        "€"
+      ]
+    },
+    "llm_min_confidence": 0.65
+  }
+}

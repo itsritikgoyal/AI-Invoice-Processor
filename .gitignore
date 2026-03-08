@@ -1,0 +1,28 @@
+﻿# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual env
+.venv/
+venv/
+
+# Local secrets
+.env
+.env.*
+
+# Runtime output
+output/
+
+# Test/cache artifacts
+.pytest_cache/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Sensitive local auth files
+credentials.json
+token.json
