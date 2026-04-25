@@ -75,6 +75,7 @@ class Settings:
 
 
 DEFAULT_CONFIG_PATH = "config/app_config.json"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _to_bool(value: str | None, default: bool) -> bool:
@@ -88,10 +89,19 @@ def _load_json(path: Path) -> dict[str, Any]:
         return json.load(handle)
 
 
-def load_settings() -> Settings:
-    config_path = Path(os.getenv("INVOICE_APP_CONFIG_PATH", DEFAULT_CONFIG_PATH))
-    raw = _load_json(config_path)
+def _resolve_path(path_value: str, *, base_dir: Path) -> str:
+    path = Path(path_value)
+    if path.is_absolute():
+        return str(path)
+    return str((base_dir / path).resolve())
 
+
+def load_settings() -> Settings:
+    config_env = os.getenv("INVOICE_APP_CONFIG_PATH", DEFAULT_CONFIG_PATH)
+    config_path = Path(config_env)
+    if not config_path.is_absolute():
+        config_path = (PROJECT_ROOT / config_path).resolve()
+    raw = _load_json(config_path)
     paths_raw = raw["paths"]
     pipeline_raw = raw["pipeline"]
     reader_raw = raw["reader"]
@@ -100,9 +110,9 @@ def load_settings() -> Settings:
     extractor_raw = raw["extractor"]
 
     paths = PathsConfig(
-        input_dir=os.getenv("INVOICE_INPUT_DIR", paths_raw["input_dir"]),
-        control_file=os.getenv("INVOICE_CONTROL_FILE", paths_raw["control_file"]),
-        output_dir=os.getenv("INVOICE_OUTPUT_DIR", paths_raw["output_dir"]),
+        input_dir=_resolve_path(os.getenv("INVOICE_INPUT_DIR", paths_raw["input_dir"]), base_dir=PROJECT_ROOT),
+        control_file=_resolve_path(os.getenv("INVOICE_CONTROL_FILE", paths_raw["control_file"]), base_dir=PROJECT_ROOT),
+        output_dir=_resolve_path(os.getenv("INVOICE_OUTPUT_DIR", paths_raw["output_dir"]), base_dir=PROJECT_ROOT),
     )
 
     pipeline = PipelineConfig(
@@ -126,7 +136,7 @@ def load_settings() -> Settings:
         model=os.getenv("OPENAI_MODEL", llm_raw["model"]),
         timeout_seconds=int(os.getenv("OPENAI_TIMEOUT_SECONDS", str(llm_raw["timeout_seconds"]))),
         max_chars=int(os.getenv("OPENAI_MAX_TEXT_CHARS", str(llm_raw["max_chars"]))),
-        prompt_file=os.getenv("OPENAI_PROMPT_FILE", llm_raw["prompt_file"]),
+        prompt_file=_resolve_path(os.getenv("OPENAI_PROMPT_FILE", llm_raw["prompt_file"]), base_dir=PROJECT_ROOT),
     )
 
     validation = ValidationConfig(
